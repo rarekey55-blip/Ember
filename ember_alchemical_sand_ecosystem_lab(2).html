@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EMBER — Alchemical Sand & Ecosystem Lab</title>
+<style>
+  :root {
+    --sky-top: #7EC8E3;
+    --sky-bottom: #BCE6F5;
+    --hill-far: #6CA651;
+    --hill-near: #4F843C;
+    --grass-bright: #88C068;
+    --wood-outline: #3B2110;
+    --wood-dark: #7A4820;
+    --wood-mid: #A86B32;
+    --wood-light: #C88A4B;
+    --wood-hi: #F2C98A;
+    --parchment: #F7E7C4;
+    --parchment-mid: #EAD2A2;
+    --parchment-dark: #D5B67E;
+    --ink: #3B2110;
+    --ink-muted: #6E4726;
+    --vessel-bg: #1A1B22;
+    --gold: #F5B841;
+    --crimson: #D93829;
+    --sage: #4E8B3D;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0 !important;
+    user-select: none;
+    -webkit-user-select: none;
+    image-rendering: pixelated;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--hill-near);
+    color: var(--ink);
+    font-family: "Courier New", Courier, ui-monospace, monospace;
+    font-weight: 700;
+    overflow-x: hidden;
+  }
+
+  body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 14px 20px;
+    gap: 10px;
+  }
+
+  /* Procedural Pixel-Art Valley & Meadow Backdrop */
+  #valley-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+
+  .journal-header,
+  .lab-bench {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Authentic Stardew-style Carved Wood & Parchment Frames */
+  .wood-panel {
+    background-color: var(--wood-mid);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(59, 33, 16, 0.12) 0px,
+        rgba(59, 33, 16, 0.12) 2px,
+        transparent 2px,
+        transparent 8px
+      ),
+      linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);
+    border: 3px solid var(--wood-outline);
+    box-shadow:
+      inset 3px 3px 0 var(--wood-hi),
+      inset -3px -3px 0 var(--wood-dark),
+      0 4px 0 rgba(59, 33, 16, 0.45);
+  }
+
+  .parchment-panel {
+    background-color: var(--parchment);
+    background-image:
+      radial-gradient(rgba(122, 72, 32, 0.08) 1px, transparent 0);
+    background-size: 8px 8px;
+    border: 3px solid var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #FFF7E2,
+      inset -2px -2px 0 var(--parchment-dark);
+  }
+
+  /* Farmhouse Signboard Header */
+  .journal-header {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .emblem {
+    width: 34px;
+    height: 34px;
+    background: var(--vessel-bg);
+    border: 3px solid var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #343846,
+      inset -2px -2px 0 #0D0E12,
+      2px 2px 0 var(--wood-hi);
+    display: grid;
+    place-items: center;
+  }
+
+  .emblem-flame {
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    box-shadow:
+      0 -4px 0 var(--crimson),
+      4px 0 0 #FF7B29,
+      -4px 0 0 #FF7B29;
+  }
+
+  h1 {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    line-height: 1.05;
+    color: #FFF8E7;
+    text-shadow: 2px 2px 0 var(--wood-outline);
+  }
+
+  .tagline {
+    font-size: 11px;
+    color: var(--wood-hi);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+    text-shadow: 1px 1px 0 var(--wood-outline);
+  }
+
+  .telemetry-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spec-pill {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    padding: 5px 9px;
+    background: var(--parchment);
+    border: 2px solid var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #FFF7E2,
+      inset -2px -2px 0 var(--parchment-dark);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .spec-pill strong {
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .spec-pill.sage strong {
+    color: var(--sage);
+  }
+
+  /* Chunky 16-Bit Beveled Pixel Buttons */
+  .pixel-btn,
+  .tool-btn,
+  .preset-btn {
+    appearance: none;
+    font-family: "Courier New", Courier, ui-monospace, monospace;
+    font-weight: 900;
+    color: var(--ink);
+    background: var(--parchment);
+    border: 2px solid var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #FFF8E8,
+      inset -2px -2px 0 var(--parchment-dark),
+      0 3px 0 var(--wood-outline);
+    cursor: pointer;
+    transition: transform 0.04s steps(1), box-shadow 0.04s steps(1), background-color 0.08s steps(1);
+  }
+
+  .pixel-btn:hover,
+  .tool-btn:hover,
+  .preset-btn:hover {
+    background: #FFF6DF;
+  }
+
+  .pixel-btn:active,
+  .tool-btn:active,
+  .preset-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 2px 2px 0 var(--parchment-dark),
+      0 1px 0 var(--wood-outline);
+  }
+
+  /* Main Workbench Layout */
+  .lab-bench {
+    width: 100%;
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 256px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* Left Inventory & Tool Shelf */
+  .shelf {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #FFF8E7;
+    text-shadow: 1px 1px 0 var(--wood-outline);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 3px;
+    background: rgba(59, 33, 16, 0.35);
+    border-left: 3px solid var(--gold);
+  }
+
+  /* Stardew Valley Inventory Hotbar Slots */
+  .element-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 6px;
+    background: var(--wood-dark);
+    border: 2px solid var(--wood-outline);
+    box-shadow: inset 2px 2px 0 #573114;
+  }
+
+  .el-btn {
+    position: relative;
+    appearance: none;
+    background: var(--parchment-mid);
+    border: 2px solid var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #FFF6E0,
+      inset -2px -2px 0 #B89358,
+      0 2px 0 var(--wood-outline);
+    padding: 5px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .el-btn:hover {
+    background: #FFF5DC;
+  }
+
+  .el-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 2px 2px 0 #B89358;
+  }
+
+  .el-btn.active {
+    background: #FFF9E6;
+    border-color: var(--crimson);
+    box-shadow:
+      inset 0 0 0 2px var(--gold),
+      0 2px 0 var(--wood-outline);
+  }
+
+  @keyframes questPulse {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 2px var(--gold),
+        0 2px 0 var(--wood-outline);
+    }
+    50% {
+      background: #FFF8D6;
+      box-shadow:
+        inset 0 0 0 2px var(--gold),
+        0 0 8px 1px var(--gold),
+        0 2px 0 var(--wood-outline);
+    }
+  }
+
+  .el-btn.quest-hint:not(.active) {
+    animation: questPulse 1.4s steps(2) infinite;
+    border-color: #B87D14;
+  }
+
+  .slot-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    background: #DFC391;
+    border: 2px solid var(--wood-outline);
+    image-rendering: pixelated;
+  }
+
+  .el-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .el-name {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .el-key {
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  .formula-box {
+    padding: 8px 9px;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .formula-title {
+    font-weight: 900;
+    color: var(--crimson);
+    margin-bottom: 3px;
+    border-bottom: 1px dashed var(--parchment-dark);
+    padding-bottom: 2px;
+  }
+
+  /* Brush & Simulation Controls */
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .btn-row.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tool-btn {
+    padding: 6px 5px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .tool-btn.active {
+    background: var(--sage);
+    color: #FFF8E7;
+    text-shadow: 1px 1px 0 var(--wood-outline);
+    box-shadow:
+      inset 2px 2px 0 #7EC269,
+      inset -2px -2px 0 #2E5A23,
+      0 3px 0 var(--wood-outline);
+  }
+
+  .tool-btn.warn {
+    background: #F6D6CE;
+  }
+
+  .tool-btn.warn:hover {
+    background: var(--crimson);
+    color: #FFF8E7;
+    text-shadow: 1px 1px 0 var(--wood-outline);
+  }
+
+  .preset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .preset-tag {
+    font-size: 9px;
+    padding: 1px 4px;
+    background: var(--parchment-mid);
+    border: 1px solid var(--wood-outline);
+    color: var(--ink-muted);
+  }
+
+  /* Terrarium Canvas Vessel */
+  .vessel-stage {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .vessel-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 70vh;
+    background: var(--vessel-bg);
+    border: 4px solid var(--wood-outline);
+    box-shadow:
+      inset 0 0 0 2px #4A4E5D,
+      0 4px 0 var(--wood-dark);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* Detonation Flash Overlay (anchored to blast centre via --bx/--by) */
+  .blast-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle at var(--bx, 50%) var(--by, 50%),
+      rgba(255, 248, 208, 0.95) 0%,
+      rgba(255, 176, 60, 0.72) 28%,
+      rgba(255, 84, 24, 0.42) 52%,
+      rgba(255, 40, 12, 0) 78%
+    );
+  }
+
+  .blast-flash.fire {
+    animation: blastFlash 460ms steps(7) forwards;
+  }
+
+  @keyframes blastFlash {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .vessel-frame.shaking {
+    will-change: transform;
+  }
+
+  #lab-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+  }
+
+  .vessel-hud {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 10.5px;
+    color: #FFF8E7;
+    background: rgba(59, 33, 16, 0.72);
+    border: 2px solid var(--wood-outline);
+    padding: 3px 8px;
+  }
+
+  /* Live Alchemical Discovery Toast & Context Banner */
+  .discovery-banner {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    font-size: 10.5px;
+    color: #FFF8E7;
+    background: rgba(59, 33, 16, 0.86);
+    border: 2px solid var(--wood-outline);
+    box-shadow: inset 1px 1px 0 var(--wood-hi);
+    padding: 4px 9px;
+    transition: border-color 0.15s steps(1), background-color 0.15s steps(1), opacity 0.3s steps(4);
+  }
+
+  /* Retired once every quest is mastered */
+  .discovery-banner.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s steps(4), visibility 0s 0.3s;
+  }
+
+  .discovery-banner.eureka {
+    background: rgba(46, 90, 35, 0.94);
+    border-color: var(--gold);
+    color: #FFFDF5;
+  }
+
+  .quest-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .quest-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #EAD2A2;
+    white-space: nowrap;
+  }
+
+  .quest-item.current {
+    color: #FFFDF5;
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 2px;
+  }
+
+  .quest-item.done {
+    color: #9BE15D;
+    text-decoration: line-through;
+  }
+
+  .quest-box {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    line-height: 10px;
+    text-align: center;
+    font-size: 9px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--wood-hi);
+    color: var(--gold);
+  }
+
+  .quest-item.done .quest-box {
+    background: var(--sage);
+    border-color: #9BE15D;
+    color: #FFFDF5;
+  }
+
+  .discovery-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    background: var(--gold);
+    color: var(--ink);
+    border: 1px solid var(--wood-outline);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .discovery-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discovery-counter {
+    font-size: 9.5px;
+    color: var(--wood-hi);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .vessel-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    font-size: 10.5px;
+    color: var(--ink);
+  }
+
+  /* Stardew-Style Field Guide Modal */
+  .guide-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(26, 27, 34, 0.72);
+    display: none;
+    place-items: center;
+    padding: 16px;
+  }
+
+  .guide-overlay.open {
+    display: grid;
+  }
+
+  .guide-modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .guide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+  }
+
+  .guide-title {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #FFF8E7;
+    text-shadow: 2px 2px 0 var(--wood-outline);
+  }
+
+  .guide-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .guide-section h2 {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--crimson);
+    border-bottom: 2px solid var(--parchment-dark);
+    padding-bottom: 2px;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 12px;
+  }
+
+  .guide-card {
+    background: var(--parchment-mid);
+    border: 2px solid var(--wood-outline);
+    padding: 6px 8px;
+  }
+
+  .guide-card strong {
+    color: var(--ink);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 840px) {
+    .lab-bench {
+      grid-template-columns: 1fr;
+    }
+    .element-grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .vessel-frame {
+      aspect-ratio: 4 / 3;
+      max-height: 56vh;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .element-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="valley-bg" aria-hidden="true"></canvas>
+
+<header class="journal-header wood-panel">
+  <div class="title-group">
+    <div class="emblem" aria-hidden="true"><div class="emblem-flame"></div></div>
+    <div>
+      <h1>EMBER</h1>
+      <div class="tagline">PELICAN VALLEY ALCHEMICAL TERRARIUM &amp; SAND LAB</div>
+    </div>
+  </div>
+
+  <div class="telemetry-bar">
+    <div class="spec-pill sage">
+      <span>SIZE</span>
+      <strong id="payload-size">--.- KB</strong>
+      <span>/ 100KB</span>
+    </div>
+    <div class="spec-pill">
+      <span>CELLS</span>
+      <strong id="cell-count">0</strong>
+    </div>
+    <div class="spec-pill">
+      <span>FPS</span>
+      <strong id="fps-readout">60</strong>
+    </div>
+    <button id="guide-btn" class="pixel-btn" style="font-size:11px;padding:6px 10px;" type="button">GUIDE [?]</button>
+  </div>
+</header>
+
+<main class="lab-bench">
+  <!-- Left Inventory Hotbar & Controls Shelf -->
+  <aside class="shelf wood-panel" aria-label="Alchemical Elements and Lab Controls">
+    <div class="section-label">
+      <span>INVENTORY HOTBAR</span>
+      <span>KEYS 1-0</span>
+    </div>
+    <div id="element-grid" class="element-grid"></div>
+
+    <div id="formula-box" class="formula-box parchment-panel">
+      <div class="formula-title" id="formula-title">SAND · SiO₂</div>
+      <div id="formula-desc">Golden silica grains. Piles naturally, sinks through water, and vitrifies into clear GLASS under intense heat.</div>
+    </div>
+
+    <div class="section-label">
+      <span>BRUSH SIZE</span>
+      <span id="brush-readout">4 PX</span>
+    </div>
+    <div class="btn-row" id="brush-row">
+      <button class="tool-btn" data-size="1" type="button">1px Pin</button>
+      <button class="tool-btn active" data-size="4" type="button">4px Pour</button>
+      <button class="tool-btn" data-size="10" type="button">10px Pile</button>
+    </div>
+
+    <div class="section-label">
+      <span>WORKBENCH TOOLS</span>
+    </div>
+    <div class="btn-row two">
+      <button id="play-btn" class="tool-btn active" type="button">PAUSE [SPC]</button>
+      <button id="step-btn" class="tool-btn" type="button">STEP +1</button>
+      <button id="wind-btn" class="tool-btn" type="button">WIND: OFF</button>
+      <button id="audio-btn" class="tool-btn active" type="button">SFX: ON</button>
+    </div>
+    <div class="btn-row two">
+      <button id="erase-btn" class="tool-btn" type="button">ERASER [E]</button>
+      <button id="clear-btn" class="tool-btn warn" type="button">EMPTY TANK</button>
+    </div>
+
+    <div class="section-label">
+      <span>VALLEY PRESETS</span>
+    </div>
+    <div class="preset-list">
+      <button class="preset-btn" data-preset="rainforest" type="button">
+        <span>Valley Terrarium</span>
+        <span class="preset-tag">FARM</span>
+      </button>
+      <button class="preset-btn" data-preset="caldera" type="button">
+        <span>Volcanic Caldera</span>
+        <span class="preset-tag">MINES</span>
+      </button>
+      <button class="preset-btn" data-preset="boiler" type="button">
+        <span>Alchemist Boiler</span>
+        <span class="preset-tag">CRAFT</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Terrarium Simulation Vessel -->
+  <section class="vessel-stage wood-panel">
+    <div class="vessel-frame">
+      <canvas id="lab-canvas"></canvas>
+      <div class="vessel-hud">
+        <span id="hover-readout">HOVER: VACUUM</span>
+        <span>L-CLICK: POUR · R-CLICK: ERASE</span>
+      </div>
+      <div id="discovery-banner" class="discovery-banner">
+        <span id="discovery-badge" class="discovery-badge">TIER 1</span>
+        <div id="quest-list" class="quest-list"></div>
+        <span id="discovery-counter" class="discovery-counter">0/10 DONE</span>
+      </div>
+      <div id="blast-flash" class="blast-flash" aria-hidden="true"></div>
+    </div>
+    <div class="vessel-footer parchment-panel">
+      <span>Recipes: Water + Seed = Vines · Torch/Fire + Water = Steam · Lava + Water = Stone + Steam</span>
+      <span>100% Offline · Zero External Assets</span>
+    </div>
+  </section>
+</main>
+
+<!-- Alchemist's Field Guide Modal -->
+<div id="guide-overlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="guide-modal wood-panel">
+    <div class="guide-header">
+      <span id="guide-title" class="guide-title">ALCHEMIST'S FIELD GUIDE</span>
+      <button id="guide-close-btn" class="tool-btn warn" style="padding:4px 10px;" type="button">CLOSE [ESC]</button>
+    </div>
+    <div class="guide-body parchment-panel">
+      <div class="guide-section">
+        <h2>1. CONTROLS &amp; SHORTCUTS</h2>
+        <div class="guide-grid">
+          <div class="guide-card"><strong>Left-Click / Drag</strong>Pour or build with the currently selected element in the terrarium.</div>
+          <div class="guide-card"><strong>Right-Click or [E]</strong>Carve channels, air vents, and drainage tunnels with the Vacuum Eraser.</div>
+          <div class="guide-card"><strong>Keys [1] – [0]</strong>Quick-swap between all 10 elements in your inventory hotbar.</div>
+          <div class="guide-card"><strong>[Space] &amp; [?]</strong>Pause/resume physics at any moment, or toggle this Field Guide.</div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <h2>2. ALCHEMICAL RECIPES &amp; REACTIONS</h2>
+        <div class="guide-grid">
+          <div class="guide-card"><strong>Botany (Seed + Water)</strong>Water hydrates dormant Seeds into upward-climbing green Vines.</div>
+          <div class="guide-card"><strong>Vitrification (Sand + Fire/Lava)</strong>Intense heat melts golden Sand grains into clear, solid Glass walls.</div>
+          <div class="guide-card"><strong>Obsidian Cast (Lava + Water)</strong>Water cools molten Lava into solid Basalt Stone while releasing Steam.</div>
+          <div class="guide-card"><strong>Water Cycle (Steam + Roof)</strong>Steam rises and condenses back into fresh Water droplets under cool Stone roofs.</div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <h2>3. HEAT CONDUCTION &amp; FIRE CONTROL</h2>
+        <div class="guide-grid">
+          <div class="guide-card"><strong>Boiling Water</strong>Place Torches under a thin Stone/Glass cauldron floor or hover them just above water—heat spreads across the entire connected pool!</div>
+          <div class="guide-card"><strong>Extinguishing Fires</strong>Pour cool Water directly onto flames or Torches to douse them into Wood, or smother fires under Sand and Stone.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     0. PROCEDURAL PIXEL-ART STARDEW VALLEY MEADOW BACKDROP
+     ========================================================================== */
+  function paintValleyBackdrop() {
+    const bg = document.getElementById('valley-bg');
+    if (!bg) return;
+    const W = 320;
+    const H = 180;
+    bg.width = W;
+    bg.height = H;
+    const c = bg.getContext('2d');
+    c.imageSmoothingEnabled = false;
+
+    // 1. Pixel Sky Bands
+    const skyBands = ['#6EC4E8', '#83D0EE', '#9ADBF2', '#B5E6F6', '#D2F0FA'];
+    const bandH = Math.ceil(112 / skyBands.length);
+    skyBands.forEach((col, idx) => {
+      c.fillStyle = col;
+      c.fillRect(0, idx * bandH, W, bandH + 1);
+    });
+
+    // 2. Warm Sun & Pixel Clouds
+    c.fillStyle = '#FFF3B0';
+    c.fillRect(264, 18, 22, 22);
+    c.fillStyle = '#FFE066';
+    c.fillRect(267, 21, 16, 16);
+
+    function drawCloud(cx, cy, scale) {
+      c.fillStyle = '#E8DFC8';
+      c.fillRect(cx + 2 * scale, cy + 5 * scale, 22 * scale, 5 * scale);
+      c.fillStyle = '#FFFDF5';
+      c.fillRect(cx + 4 * scale, cy, 14 * scale, 7 * scale);
+      c.fillRect(cx, cy + 3 * scale, 24 * scale, 5 * scale);
+      c.fillRect(cx + 8 * scale, cy - 3 * scale, 8 * scale, 4 * scale);
+    }
+    drawCloud(26, 20, 2);
+    drawCloud(136, 14, 2);
+    drawCloud(204, 34, 1);
+
+    // 3. Distant Blue-Green Pine Ridge
+    for (let x = 0; x < W; x += 2) {
+      const ridgeY = 92 + Math.round(Math.sin(x * 0.024) * 10 + Math.cos(x * 0.06) * 5);
+      c.fillStyle = '#5B8F6B';
+      c.fillRect(x, ridgeY, 2, H - ridgeY);
+    }
+
+    // 4. Rolling Midground Pastoral Hills
+    for (let x = 0; x < W; x += 2) {
+      const hillY = 110 + Math.round(Math.sin(x * 0.018 + 1.2) * 12 + Math.cos(x * 0.04) * 4);
+      c.fillStyle = '#6CA651';
+      c.fillRect(x, hillY, 2, H - hillY);
+      c.fillStyle = '#88C068';
+      c.fillRect(x, hillY, 2, 3);
+    }
+
+    // 5. Foreground Meadow Grass & Wildflowers
+    for (let x = 0; x < W; x += 2) {
+      const fgY = 132 + Math.round(Math.cos(x * 0.022) * 9 + Math.sin(x * 0.055) * 3);
+      c.fillStyle = '#4F843C';
+      c.fillRect(x, fgY, 2, H - fgY);
+      c.fillStyle = '#6CA651';
+      c.fillRect(x, fgY, 2, 3);
+    }
+
+    // Pixel grass tufts, pebbles, and wildflowers
+    const flowerColors = ['#FFF8E7', '#FFD15C', '#F26B5B', '#7CC6FE'];
+    for (let i = 0; i < 95; i++) {
+      const gx = ((i * 73) % (W - 6)) + 2;
+      const gy = 138 + ((i * 37) % 38);
+      c.fillStyle = '#3B662B';
+      c.fillRect(gx, gy, 2, 3);
+      c.fillRect(gx + 3, gy - 1, 2, 4);
+      if (i % 3 === 0) {
+        c.fillStyle = flowerColors[i % flowerColors.length];
+        c.fillRect(gx + 1, gy - 2, 2, 2);
+      }
+    }
+  }
+
+  /* ==========================================================================
+     1. ELEMENT REGISTRY & ALCHEMICAL METADATA
+     ========================================================================== */
+  const EL = {
+    EMPTY: 0,
+    SAND: 1,
+    WATER: 2,
+    SEED: 3,
+    FIRE: 4,
+    WOOD: 5,
+    OIL: 6,
+    LAVA: 7,
+    ACID: 8,
+    SPOUT: 9,
+    TORCH: 10,
+    PLANT: 11,
+    STONE: 12,
+    GLASS: 13,
+    SMOKE: 14,
+    STEAM: 15
+  };
+
+  const PALETTE_SPECS = [
+    {
+      id: EL.SAND, key: '1', name: 'SAND', formula: 'SAND · SiO₂',
+      swatch: '#E2B857',
+      desc: 'Golden silica grains. Piles naturally, sinks through water, and vitrifies into clear GLASS under fire or lava.'
+    },
+    {
+      id: EL.WATER, key: '2', name: 'WATER', formula: 'WATER · H₂O',
+      swatch: '#3898EC',
+      desc: 'Fluid solvent. Conducts heat like a chain reaction across entire pools, boiling into steam and nourishing seeds.'
+    },
+    {
+      id: EL.SEED, key: '3', name: 'SEED', formula: 'SEED · ACORN',
+      swatch: '#9BE15D',
+      desc: 'Dormant valley seed. Sprouts into living, upward-climbing green VINES upon drinking water.'
+    },
+    {
+      id: EL.FIRE, key: '4', name: 'FIRE', formula: 'FIRE · FLAME',
+      swatch: '#FF6B2B',
+      desc: 'Volatile flame. Rises and flickers, ignites wood and oil, boils water on contact, and melts sand into glass.'
+    },
+    {
+      id: EL.WOOD, key: '5', name: 'WOOD', formula: 'WOOD · TIMBER',
+      swatch: '#7C4D2B',
+      desc: 'Sturdy farmhouse timber. Supports basins and bridges, slowly combusting into glowing embers when ignited.'
+    },
+    {
+      id: EL.OIL, key: '6', name: 'OIL', formula: 'OIL · SAP',
+      swatch: '#8E44AD',
+      desc: 'Light combustible liquid. Spreads into thin slicks on water, soaks into Wood & Sand to make fuel, and ignites in intense bursts.'
+    },
+    {
+      id: EL.LAVA, key: '7', name: 'LAVA', formula: 'LAVA · MAGMA',
+      swatch: '#E63926',
+      desc: 'Heavy molten rock. Incinerates organic matter, melts sand to glass, and solidifies into STONE in water.'
+    },
+    {
+      id: EL.ACID, key: '8', name: 'ACID', formula: 'ACID · SLIME',
+      swatch: '#39FF14',
+      desc: 'Corrosive alchemical reagent. Dissolves stone, wood, vines, sand, and glass in fizzing bursts.'
+    },
+    {
+      id: EL.SPOUT, key: '9', name: 'SPOUT', formula: 'SPOUT · WELL',
+      swatch: '#00D2D3',
+      desc: 'Perpetual spring source. Continuously emits fresh water for self-sustaining waterfalls & crop ecosystems.'
+    },
+    {
+      id: EL.TORCH, key: '0', name: 'TORCH', formula: 'TORCH · BRAZIER',
+      swatch: '#FFB142',
+      desc: 'Eternal iron brazier. Conducts heat through stone/glass cauldrons and spreads thermal waves across whole water basins.'
+    }
+  ];
+
+  /* ==========================================================================
+     1B. PROCEDURAL 8x8 PIXEL-ART INVENTORY SLOT ICONS
+     ========================================================================== */
+  function drawPixelIcon(canvasEl, elId) {
+    canvasEl.width = 8;
+    canvasEl.height = 8;
+    const c = canvasEl.getContext('2d');
+    c.imageSmoothingEnabled = false;
+
+    const px = (x, y, col) => {
+      c.fillStyle = col;
+      c.fillRect(x, y, 1, 1);
+    };
+    const rect = (x, y, w, h, col) => {
+      c.fillStyle = col;
+      c.fillRect(x, y, w, h);
+    };
+
+    if (elId === EL.SAND) {
+      rect(3, 2, 2, 1, '#F6DA84');
+      rect(2, 3, 4, 2, '#E2B857');
+      rect(1, 5, 6, 2, '#C89638');
+      px(3, 4, '#FFF2B2');
+      px(5, 5, '#9E7122');
+    } else if (elId === EL.WATER) {
+      rect(3, 1, 2, 2, '#7CC6FE');
+      rect(2, 3, 4, 3, '#3898EC');
+      rect(3, 6, 2, 1, '#1F6BB8');
+      px(3, 3, '#D8F1FF');
+    } else if (elId === EL.SEED) {
+      // Stardew acorn / seed sprite
+      rect(2, 2, 4, 2, '#7C4D2B');
+      px(4, 1, '#5A351B');
+      rect(2, 4, 4, 2, '#9BE15D');
+      rect(3, 6, 2, 1, '#68B436');
+      px(3, 4, '#D9FF9E');
+    } else if (elId === EL.FIRE) {
+      rect(3, 1, 2, 2, '#FF4E20');
+      rect(2, 3, 4, 4, '#FF7B29');
+      rect(3, 4, 2, 3, '#FFE066');
+      px(3, 6, '#FFF8D6');
+    } else if (elId === EL.WOOD) {
+      rect(1, 2, 6, 4, '#8A5630');
+      rect(1, 2, 6, 1, '#A86E42');
+      rect(1, 5, 6, 1, '#5E381D');
+      rect(5, 3, 2, 2, '#D9A773');
+      px(6, 4, '#7C4D2B');
+    } else if (elId === EL.OIL) {
+      rect(3, 1, 2, 1, '#D2B48C');
+      rect(2, 2, 4, 1, '#B8D8E8');
+      rect(1, 3, 6, 4, '#8E44AD');
+      rect(2, 4, 2, 2, '#BB6BD9');
+    } else if (elId === EL.LAVA) {
+      rect(1, 4, 6, 3, '#D93829');
+      rect(2, 3, 4, 2, '#FF6B2B');
+      rect(3, 5, 2, 1, '#FFD15C');
+      px(2, 1, '#FF6B2B');
+      px(5, 2, '#FFD15C');
+    } else if (elId === EL.ACID) {
+      rect(3, 1, 2, 2, '#C8E6D0');
+      rect(2, 3, 4, 4, '#39FF14');
+      rect(3, 4, 1, 2, '#C8FF9E');
+      px(5, 1, '#78FF44');
+    } else if (elId === EL.SPOUT) {
+      rect(1, 2, 5, 2, '#5E6673');
+      rect(4, 3, 2, 2, '#3D434D');
+      rect(4, 5, 2, 2, '#3898EC');
+      px(5, 6, '#9ADBF2');
+    } else if (elId === EL.TORCH) {
+      rect(3, 4, 2, 3, '#7C4D2B');
+      rect(2, 3, 4, 1, '#4A4E5D');
+      rect(3, 1, 2, 2, '#FF7B29');
+      px(3, 2, '#FFE066');
+    }
+  }
+
+  const ALL_NAMES = {
+    [EL.EMPTY]: 'VACUUM',
+    [EL.SAND]: 'SAND (SiO₂)',
+    [EL.WATER]: 'WATER (H₂O)',
+    [EL.SEED]: 'BOTANICAL SEED',
+    [EL.FIRE]: 'FIRE',
+    [EL.WOOD]: 'WOOD',
+    [EL.OIL]: 'OIL',
+    [EL.LAVA]: 'MOLTEN LAVA',
+    [EL.ACID]: 'VITRIOL ACID',
+    [EL.SPOUT]: 'WATER SPOUT',
+    [EL.TORCH]: 'ETERNAL TORCH',
+    [EL.PLANT]: 'LIVING FLORA',
+    [EL.STONE]: 'BASALT STONE',
+    [EL.GLASS]: 'VITRIFIED GLASS',
+    [EL.SMOKE]: 'CARBON SMOKE',
+    [EL.STEAM]: 'WATER STEAM'
+  };
+
+  // Packed 32-bit ABGR colors for direct Uint32Array pixel buffer writes
+  function packABGR(r, g, b, a = 255) {
+    return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+  }
+
+  const BASE_COLORS = {
+    [EL.EMPTY]: [
+      packABGR(22, 24, 29),
+      packABGR(24, 26, 32),
+      packABGR(21, 23, 28),
+      packABGR(23, 25, 30)
+    ],
+    [EL.SAND]: [
+      packABGR(226, 184, 87),
+      packABGR(214, 170, 74),
+      packABGR(236, 198, 102),
+      packABGR(204, 159, 66)
+    ],
+    [EL.WATER]: [
+      packABGR(46, 144, 232),
+      packABGR(56, 156, 242),
+      packABGR(38, 132, 218),
+      packABGR(68, 168, 248)
+    ],
+    [EL.SEED]: [
+      packABGR(164, 230, 96),
+      packABGR(142, 212, 82),
+      packABGR(182, 240, 112),
+      packABGR(154, 220, 90)
+    ],
+    [EL.FIRE]: [
+      packABGR(255, 110, 38),
+      packABGR(255, 168, 44),
+      packABGR(238, 66, 28),
+      packABGR(255, 214, 82)
+    ],
+    [EL.WOOD]: [
+      packABGR(124, 77, 43),
+      packABGR(110, 66, 36),
+      packABGR(136, 86, 49),
+      packABGR(98, 58, 31)
+    ],
+    [EL.OIL]: [
+      packABGR(132, 62, 164),
+      packABGR(118, 52, 148),
+      packABGR(146, 72, 178),
+      packABGR(108, 46, 136)
+    ],
+    [EL.LAVA]: [
+      packABGR(235, 58, 32),
+      packABGR(255, 102, 28),
+      packABGR(212, 42, 24),
+      packABGR(255, 144, 36)
+    ],
+    [EL.ACID]: [
+      packABGR(72, 245, 42),
+      packABGR(118, 255, 64),
+      packABGR(48, 224, 28),
+      packABGR(148, 255, 92)
+    ],
+    [EL.SPOUT]: [
+      packABGR(0, 210, 211),
+      packABGR(24, 232, 232),
+      packABGR(0, 184, 192),
+      packABGR(64, 242, 242)
+    ],
+    [EL.TORCH]: [
+      packABGR(255, 177, 66),
+      packABGR(242, 142, 42),
+      packABGR(255, 204, 102),
+      packABGR(224, 122, 32)
+    ],
+    [EL.PLANT]: [
+      packABGR(58, 166, 88),
+      packABGR(46, 146, 74),
+      packABGR(74, 186, 102),
+      packABGR(88, 198, 112)
+    ],
+    [EL.STONE]: [
+      packABGR(114, 120, 130),
+      packABGR(98, 104, 114),
+      packABGR(128, 134, 144),
+      packABGR(88, 94, 104)
+    ],
+    [EL.GLASS]: [
+      packABGR(168, 224, 236),
+      packABGR(188, 236, 246),
+      packABGR(148, 208, 224),
+      packABGR(206, 244, 252)
+    ],
+    [EL.SMOKE]: [
+      packABGR(74, 78, 86),
+      packABGR(62, 66, 74),
+      packABGR(88, 92, 100),
+      packABGR(54, 58, 64)
+    ],
+    [EL.STEAM]: [
+      packABGR(202, 218, 232),
+      packABGR(218, 232, 244),
+      packABGR(184, 204, 220),
+      packABGR(228, 240, 250)
+    ]
+  };
+
+  /* ==========================================================================
+     2. PROCEDURAL ALCHEMICAL WEB AUDIO SYNTHESIZER (CRACKLE, SPLASH, FIZZ)
+     ========================================================================== */
+  class AlchemySynth {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.noiseBuf = null;
+      this.lastSoundTime = 0;
+    }
+
+    init() {
+      if (!this.enabled) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          this.ctx = new AC();
+          // Create 1-second white noise buffer for filtered crackles, splashes & fizzes
+          const len = this.ctx.sampleRate;
+          this.noiseBuf = this.ctx.createBuffer(1, len, len);
+          const data = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+      }
+      if (this.ctx && this.ctx.state !== 'running') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    triggerReaction(kind) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || !this.noiseBuf || this.ctx.state !== 'running') return;
+
+      const now = this.ctx.currentTime;
+      // Rate-limit overlapping particle sounds while allowing distinct reaction types
+      const minGap = kind === 'pour' ? 0.045 : 0.055;
+      if (now - this.lastSoundTime < minGap) return;
+      this.lastSoundTime = now;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      let dur = 0.09;
+      if (kind === 'crackle') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1500 + Math.random() * 1400, now);
+        filter.Q.value = 3.0;
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        dur = 0.08;
+      } else if (kind === 'splash') {
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680 + Math.random() * 340, now);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        dur = 0.12;
+      } else if (kind === 'fizz') {
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(3200 + Math.random() * 1500, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        dur = 0.14;
+      } else if (kind === 'pour') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900 + Math.random() * 600, now);
+        filter.Q.value = 2.2;
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        dur = 0.055;
+      } else if (kind === 'sprout') {
+        // Gentle harmonic chime for botanical germination
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const f = 523.25 * (1 + Math.floor(Math.random() * 4) * 0.25);
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.25, now + 0.14);
+        oGain.gain.setValueAtTime(0.11, now);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(oGain);
+        oGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+        return;
+      } else if (kind === 'explosion') {
+        // Oil detonation: collapsing low-pass noise roar + deep sub-bass thump
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(90, now + 0.5);
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+        dur = 0.64;
+
+        const boom = this.ctx.createOscillator();
+        const boomGain = this.ctx.createGain();
+        boom.type = 'sine';
+        boom.frequency.setValueAtTime(132, now);
+        boom.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+        boomGain.gain.setValueAtTime(0.32, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        boom.connect(boomGain);
+        boomGain.connect(this.ctx.destination);
+        boom.start(now);
+        boom.stop(now + 0.52);
+      }
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now, Math.random() * 0.7);
+      src.stop(now + dur);
+    }
+  }
+
+  const synth = new AlchemySynth();
+
+  // Global gesture unlock so Web Audio activates on the very first click, tap, or keypress anywhere.
+  // The same first gesture "arms" quest crediting so nothing is earned before the player participates.
+  ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, () => { playerActed = true; synth.init(); }, { passive: true });
+  });
+
+  /* ==========================================================================
+     3. CELLULAR AUTOMATA GRID & PHYSICS ENGINE
+     ========================================================================== */
+  const GRID_W = 240;
+  const GRID_H = 150;
+  const TOTAL_CELLS = GRID_W * GRID_H;
+
+  const grid = new Uint8Array(TOTAL_CELLS);
+  const variant = new Uint8Array(TOTAL_CELLS); // Color grain variation (0..3)
+  const life = new Uint8Array(TOTAL_CELLS);    // Lifetime / growth energy
+  const heat = new Uint8Array(TOTAL_CELLS);    // Thermal energy (0..255)
+  const clock = new Uint8Array(TOTAL_CELLS);   // Prevent double-stepping per tick
+  const placed = new Uint8Array(TOTAL_CELLS);  // 1 = cell seeded by a player brush stroke
+
+  const canvas = document.getElementById('lab-canvas');
+  canvas.width = GRID_W;
+  canvas.height = GRID_H;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const imgData = ctx.createImageData(GRID_W, GRID_H);
+  const pixelBuf = new Uint32Array(imgData.data.buffer);
+
+  let tickParity = 1;
+  let isPaused = false;
+  let windEnabled = false;
+  let activeCount = 0;
+  let playerActed = false; // Quest crediting stays dormant until the player interacts
+
+  /* ==========================================================================
+     3B. MULTI-TIER PROGRESSIVE QUEST CHECKLISTS & HOTBAR PULSE HINTS
+     ========================================================================== */
+  const discoveryBannerEl = document.getElementById('discovery-banner');
+  const discoveryBadgeEl = document.getElementById('discovery-badge');
+  const questListEl = document.getElementById('quest-list');
+  const discoveryCounterEl = document.getElementById('discovery-counter');
+
+  const QUEST_TIERS = [
+    {
+      name: 'TIER 1',
+      quests: [
+        { id: 'glass', label: 'Make Glass (Sand + Fire/Lava)', elements: [EL.SAND, EL.FIRE] },
+        { id: 'boil', label: 'Boil a Pool (Torch + Water)', elements: [EL.TORCH, EL.WATER] },
+        { id: 'douse', label: 'Douse a Torch (Water + Torch)', elements: [EL.WATER, EL.TORCH] }
+      ]
+    },
+    {
+      name: 'TIER 2',
+      quests: [
+        { id: 'obsidian', label: 'Cast Stone (Lava + Water)', elements: [EL.LAVA, EL.WATER] },
+        { id: 'oilslick', label: 'Oil Boil (Oil + Water + Fire)', elements: [EL.OIL, EL.FIRE] },
+        { id: 'combust', label: 'Detonate Oil (Oil + Fire/Lava/Torch)', elements: [EL.OIL, EL.FIRE, EL.LAVA, EL.TORCH] },
+        { id: 'soak', label: 'Soak Fuel (Oil + Wood/Sand)', elements: [EL.OIL, EL.WOOD] }
+      ]
+    },
+    {
+      name: 'TIER 3',
+      quests: [
+        { id: 'dissolve', label: 'Dissolve Stone (Acid + Stone)', elements: [EL.ACID] },
+        { id: 'condense', label: 'Rain Cycle (Steam + Roof)', elements: [EL.TORCH, EL.STONE] },
+        { id: 'sprout', label: 'Grow Vines (Water + Seed)', elements: [EL.WATER, EL.SEED] }
+      ]
+    }
+  ];
+
+  const ALL_QUESTS = QUEST_TIERS.flatMap((t) => t.quests);
+
+  const DISCOVERIES = {
+    boil: 'THERMAL CONDUCTION: Heat spread through the pool and boiled water into steam!',
+    oilslick: 'OIL SLICK INFERNO: Burning oil superheated the water surface into steam!',
+    combust: 'OIL DETONATION: Ignited oil erupted outward in a fiery blast wave!',
+    soak: 'CAPILLARY SOAKING: Oil saturated wood/sand into long-burning fuel!',
+    glass: 'VITRIFICATION: Intense heat melted golden sand into clear glass!',
+    obsidian: 'OBSIDIAN CAST: Water cooled the connected lava pool into basalt stone!',
+    sprout: 'BOTANY: Water hydrated dormant seeds into upward-climbing vines!',
+    douse: 'FIRE SUPPRESSION: Cool water quenched the flames and doused torches!',
+    dissolve: 'VITRIOL CORROSION: Acid dissolved solid matter in a fizzing cloud!',
+    condense: 'WATER CYCLE: Rising steam condensed back into fresh raindrops!'
+  };
+
+  const discoveredSet = new Set();
+  let discoveryHoldUntil = 0;
+
+  function getActiveTierIndex() {
+    for (let i = 0; i < QUEST_TIERS.length; i++) {
+      if (!QUEST_TIERS[i].quests.every((q) => discoveredSet.has(q.id))) {
+        return i;
+      }
+    }
+    return QUEST_TIERS.length - 1;
+  }
+
+  function updateQuestHints() {
+    if (typeof elementButtons === 'undefined') return;
+    const activeTier = QUEST_TIERS[getActiveTierIndex()];
+    const nextQuest = activeTier.quests.find((q) => !discoveredSet.has(q.id));
+    const hintSet = new Set(nextQuest ? nextQuest.elements : []);
+    for (const [id, btn] of elementButtons.entries()) {
+      btn.classList.toggle('quest-hint', hintSet.has(id));
+    }
+  }
+
+  function renderQuestChecklist() {
+    const totalDone = ALL_QUESTS.filter((q) => discoveredSet.has(q.id)).length;
+    discoveryCounterEl.textContent = `${totalDone}/${ALL_QUESTS.length} DONE`;
+
+    if (performance.now() < discoveryHoldUntil) return;
+
+    // Once every quest is mastered, retire the quest bar for good
+    if (totalDone === ALL_QUESTS.length) {
+      discoveryBannerEl.classList.add('hidden');
+      return;
+    }
+
+    discoveryBannerEl.classList.remove('hidden');
+
+    const tierIdx = getActiveTierIndex();
+    const activeTier = QUEST_TIERS[tierIdx];
+
+    discoveryBannerEl.classList.remove('eureka');
+    discoveryBadgeEl.textContent = activeTier.name;
+
+    const nextQuest = activeTier.quests.find((q) => !discoveredSet.has(q.id));
+    questListEl.innerHTML = activeTier.quests.map((q) => {
+      const done = discoveredSet.has(q.id);
+      const isCurrent = nextQuest && nextQuest.id === q.id;
+      const cls = done ? 'quest-item done' : (isCurrent ? 'quest-item current' : 'quest-item');
+      return `<span class="${cls}"><span class="quest-box">${done ? '✓' : ' '}</span>${q.label}</span>`;
+    }).join('');
+
+    updateQuestHints();
+  }
+
+  function updateContextTip() {
+    renderQuestChecklist();
+  }
+
+  function unlockDiscovery(key) {
+    // Ignore everything the simulation does on its own until the player interacts
+    if (!playerActed) return;
+    if (discoveredSet.has(key) || !DISCOVERIES[key]) return;
+    const prevTierIdx = getActiveTierIndex();
+    discoveredSet.add(key);
+    const newTierIdx = getActiveTierIndex();
+
+    const isQuest = ALL_QUESTS.some((q) => q.id === key);
+    if (isQuest) {
+      synth.triggerReaction('sprout');
+    }
+
+    const totalDone = ALL_QUESTS.filter((q) => discoveredSet.has(q.id)).length;
+    const allMastered = totalDone === ALL_QUESTS.length;
+    const tierCleared = newTierIdx > prevTierIdx;
+
+    discoveryBannerEl.classList.remove('hidden');
+    discoveryBannerEl.classList.add('eureka');
+    discoveryBadgeEl.textContent = allMastered
+      ? '★ ALL MASTERED!'
+      : (tierCleared
+        ? `★ ${QUEST_TIERS[prevTierIdx].name} COMPLETE!`
+        : (isQuest ? '✓ TASK COMPLETE!' : 'DISCOVERED!'));
+
+    const extraMsg = allMastered
+      ? ' → Quest bar retired. Free play unlocked!'
+      : (tierCleared ? ` → Advancing to ${QUEST_TIERS[newTierIdx].name}!` : '');
+    questListEl.innerHTML = `<span class="quest-item" style="color:#FFFDF5;font-weight:900;">${DISCOVERIES[key]}${extraMsg}</span>`;
+    discoveryHoldUntil = performance.now() + (allMastered ? 4200 : 3400);
+
+    discoveryCounterEl.textContent = `${totalDone}/${ALL_QUESTS.length} DONE`;
+    updateQuestHints();
+  }
+
+  function idx(x, y) {
+    return y * GRID_W + x;
+  }
+
+  function inBounds(x, y) {
+    return x >= 0 && x < GRID_W && y >= 0 && y < GRID_H;
+  }
+
+  function setCell(x, y, type, customLife = 0, customHeat = 0, byPlayer = false) {
+    if (!inBounds(x, y)) return;
+    const i = idx(x, y);
+    grid[i] = type;
+    variant[i] = (Math.random() * 4) | 0;
+    life[i] = customLife;
+    heat[i] = customHeat;
+    clock[i] = tickParity;
+    placed[i] = byPlayer && type !== EL.EMPTY ? 1 : 0;
+  }
+
+  function swapCells(i1, i2) {
+    const tType = grid[i1];
+    const tVar = variant[i1];
+    const tLife = life[i1];
+    const tHeat = heat[i1];
+    const tPlaced = placed[i1];
+
+    grid[i1] = grid[i2];
+    variant[i1] = variant[i2];
+    life[i1] = life[i2];
+    heat[i1] = heat[i2];
+    placed[i1] = placed[i2];
+
+    grid[i2] = tType;
+    variant[i2] = tVar;
+    life[i2] = tLife;
+    heat[i2] = tHeat;
+    placed[i2] = tPlaced;
+
+    clock[i1] = tickParity;
+    clock[i2] = tickParity;
+  }
+
+  function isFlammable(type) {
+    return type === EL.WOOD || type === EL.PLANT || type === EL.OIL || type === EL.SEED;
+  }
+
+  function isThermalConductor(type) {
+    return type === EL.WATER || type === EL.STONE || type === EL.GLASS || type === EL.WOOD;
+  }
+
+  /* ==========================================================================
+     3C. OIL COMBUSTION DETONATIONS — BLAST WAVE, FLASH & SCREEN SHAKE
+     ========================================================================== */
+  const pendingExplosions = [];
+  let blastFlashEl = null;
+  let shakeStart = 0;
+  let shakeUntil = 0;
+  let shakeMag = 0;
+  let lastBlastSoundTime = 0;
+
+  function getBlastFlash() {
+    if (!blastFlashEl) blastFlashEl = document.getElementById('blast-flash');
+    return blastFlashEl;
+  }
+
+  function queueExplosion(x, y, power) {
+    // Coalesce overlapping detonations into a single shockwave per step
+    if (pendingExplosions.length >= 4) return;
+    pendingExplosions.push({ x, y, power });
+  }
+
+  function detonate(x, y, power) {
+    const radius = Math.round(4 + power * 8);
+    const core = radius * 0.42;
+    const r2 = radius * radius;
+    const core2 = core * core;
+
+    for (let dy = -radius; dy <= radius; dy++) {
+      const ny = y + dy;
+      for (let dx = -radius; dx <= radius; dx++) {
+        const nx = x + dx;
+        if (!inBounds(nx, ny)) continue;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > r2) continue;
+
+        const i = idx(nx, ny);
+        const t = grid[i];
+        const falloff = 1 - Math.sqrt(d2) / radius;
+
+        if (d2 <= core2) {
+          // Incandescent fireball core — obliterates light matter, spares rock & glass
+          if (t === EL.STONE || t === EL.GLASS) {
+            if (Math.random() < 0.22 * falloff) setCell(nx, ny, EL.SMOKE, 30 + ((Math.random() * 30) | 0));
+          } else if (t === EL.WOOD && Math.random() < 0.5) {
+            setCell(nx, ny, EL.FIRE, 45 + ((Math.random() * 30) | 0), 255);
+          } else if (Math.random() < 0.78) {
+            setCell(nx, ny, EL.FIRE, 20 + ((Math.random() * 36) | 0), 255);
+          } else {
+            setCell(nx, ny, EL.EMPTY);
+          }
+          heat[i] = 255;
+        } else {
+          // Expanding shock ring — ignites fuel, flash-boils water, flash-melts sand
+          if (isFlammable(t) && Math.random() < 0.6 * falloff) {
+            setCell(nx, ny, EL.FIRE, 24 + ((Math.random() * 30) | 0), 240);
+          } else if (t === EL.WATER && Math.random() < 0.45 * falloff) {
+            setCell(nx, ny, EL.STEAM, 55, 0);
+          } else if (isThermalConductor(t)) {
+            heat[i] = Math.max(heat[i], Math.round(210 * falloff));
+          } else if (t === EL.SAND && Math.random() < 0.14 * falloff) {
+            setCell(nx, ny, EL.GLASS);
+          } else if (t === EL.EMPTY && Math.random() < 0.32 * falloff) {
+            setCell(nx, ny, EL.SMOKE, 18 + ((Math.random() * 34) | 0));
+          }
+        }
+      }
+    }
+  }
+
+  function processExplosions() {
+    if (!pendingExplosions.length) return;
+
+    let flagship = pendingExplosions[0];
+    for (const exp of pendingExplosions) {
+      detonate(exp.x, exp.y, exp.power);
+      if (exp.power > flagship.power) flagship = exp;
+    }
+    pendingExplosions.length = 0;
+
+    // Oil combustion quest milestone — every blast originates from ignited oil
+    unlockDiscovery('combust');
+
+    // One fused flash + sound + shake per step, anchored to the largest blast
+    const blast = getBlastFlash();
+    if (blast) {
+      blast.style.setProperty('--bx', ((flagship.x / GRID_W) * 100).toFixed(1) + '%');
+      blast.style.setProperty('--by', ((flagship.y / GRID_H) * 100).toFixed(1) + '%');
+      blast.classList.remove('fire');
+      void blast.offsetWidth; // restart the keyframe animation
+      blast.classList.add('fire');
+    }
+
+    const now = performance.now();
+    const maxP = Math.max(flagship.power, 0.35);
+    shakeStart = now;
+    shakeUntil = now + 300 + maxP * 160;
+    shakeMag = 6 + maxP * 8;
+
+    if (now - lastBlastSoundTime > 90) {
+      lastBlastSoundTime = now;
+      synth.triggerReaction('explosion');
+    }
+  }
+
+  // Main Cellular Automata Physics Step
+  function stepSimulation() {
+    tickParity = tickParity === 1 ? 2 : 1;
+    let count = 0;
+
+    for (let y = GRID_H - 1; y >= 0; y--) {
+      const leftToRight = ((y + tickParity) & 1) === 0;
+      for (let stepX = 0; stepX < GRID_W; stepX++) {
+        const x = leftToRight ? stepX : GRID_W - 1 - stepX;
+        const i = y * GRID_W + x;
+        const type = grid[i];
+
+        if (type === EL.EMPTY) {
+          heat[i] = 0;
+          continue;
+        }
+        count++;
+        if (clock[i] === tickParity) continue;
+
+        const windShift = windEnabled && Math.random() < 0.35 ? 1 : 0;
+
+        switch (type) {
+          case EL.SAND: {
+            const targetX = windShift && inBounds(x + 1, y) && grid[idx(x + 1, y)] === EL.EMPTY ? x + 1 : x;
+            if (y + 1 < GRID_H) {
+              const below = idx(targetX, y + 1);
+              const bType = grid[below];
+              if (bType === EL.EMPTY || bType === EL.WATER || bType === EL.OIL || bType === EL.SMOKE || bType === EL.STEAM) {
+                swapCells(i, below);
+                break;
+              }
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              const d1x = x + dir;
+              const d2x = x - dir;
+              if (inBounds(d1x, y + 1)) {
+                const diag1 = idx(d1x, y + 1);
+                if (grid[diag1] === EL.EMPTY || grid[diag1] === EL.WATER || grid[diag1] === EL.OIL) {
+                  swapCells(i, diag1);
+                  break;
+                }
+              }
+              if (inBounds(d2x, y + 1)) {
+                const diag2 = idx(d2x, y + 1);
+                if (grid[diag2] === EL.EMPTY || grid[diag2] === EL.WATER || grid[diag2] === EL.OIL) {
+                  swapCells(i, diag2);
+                  break;
+                }
+              }
+            }
+            break;
+          }
+
+          case EL.SEED: {
+            let hydrated = false;
+            let playerOrigin = placed[i] === 1;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (inBounds(nx, ny)) {
+                  const nIdx = idx(nx, ny);
+                  const nType = grid[nIdx];
+                  if (nType === EL.WATER) {
+                    if (placed[nIdx] === 1) playerOrigin = true;
+                    setCell(nx, ny, EL.EMPTY);
+                    hydrated = true;
+                  } else if (nType === EL.PLANT && Math.random() < 0.08) {
+                    if (placed[nIdx] === 1) playerOrigin = true;
+                    hydrated = true;
+                  }
+                }
+              }
+            }
+
+            if (hydrated) {
+              setCell(x, y, EL.PLANT, 18 + ((Math.random() * 18) | 0), 0, playerOrigin);
+              synth.triggerReaction('sprout');
+              // Only count botany the player actually sowed — not the preset's self-watering spouts
+              if (playerOrigin) unlockDiscovery('sprout');
+              break;
+            }
+
+            if (y + 1 < GRID_H) {
+              const tx = windShift && inBounds(x + 1, y) && grid[idx(x + 1, y)] === EL.EMPTY ? x + 1 : x;
+              const below = idx(tx, y + 1);
+              if (grid[below] === EL.EMPTY || grid[below] === EL.WATER) {
+                swapCells(i, below);
+              } else {
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                if (inBounds(x + dir, y + 1) && grid[idx(x + dir, y + 1)] === EL.EMPTY) {
+                  swapCells(i, idx(x + dir, y + 1));
+                }
+              }
+            }
+            break;
+          }
+
+          case EL.PLANT: {
+            let growthEnergy = life[i];
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (inBounds(nx, ny) && grid[idx(nx, ny)] === EL.WATER) {
+                  setCell(nx, ny, EL.EMPTY);
+                  growthEnergy = Math.min(36, growthEnergy + 14);
+                }
+              }
+            }
+
+            if (growthEnergy > 0 && Math.random() < 0.24) {
+              const gx = x + ((Math.random() * 3) | 0) - 1;
+              const gy = y - (Math.random() < 0.78 ? 1 : 0);
+              if (inBounds(gx, gy) && grid[idx(gx, gy)] === EL.EMPTY) {
+                setCell(gx, gy, EL.PLANT, growthEnergy - 3);
+                life[i] = Math.max(0, growthEnergy - 4);
+              } else {
+                life[i] = Math.max(0, growthEnergy - 1);
+              }
+            } else {
+              life[i] = growthEnergy;
+            }
+            break;
+          }
+
+          case EL.WATER: {
+            // 0. Cool water douses Torches and quenches direct flames
+            if (heat[i] < 120) {
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (!dx && !dy) continue;
+                  const nx = x + dx;
+                  const ny = y + dy;
+                  if (!inBounds(nx, ny)) continue;
+                  const nIdx = idx(nx, ny);
+                  const nType = grid[nIdx];
+                  if (nType === EL.TORCH) {
+                    setCell(nx, ny, EL.WOOD, 0, 0);
+                    setCell(x, y, EL.STEAM, 60, 0);
+                    synth.triggerReaction('splash');
+                    unlockDiscovery('douse');
+                    break;
+                  } else if (nType === EL.FIRE) {
+                    setCell(nx, ny, EL.STEAM, 55, 0);
+                    synth.triggerReaction('splash');
+                    unlockDiscovery('douse');
+                  }
+                }
+              }
+              if (grid[i] !== EL.WATER) break;
+            }
+
+            // 1. Chain thermal conduction across connected water & stove walls
+            let maxNeighborHeat = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+                if (nType === EL.TORCH || nType === EL.LAVA || nType === EL.FIRE) {
+                  maxNeighborHeat = 255;
+                } else if (isThermalConductor(nType) && heat[nIdx] !== 220 && heat[nIdx] > maxNeighborHeat) {
+                  maxNeighborHeat = heat[nIdx];
+                }
+              }
+            }
+
+            if (maxNeighborHeat > heat[i] + 2) {
+              heat[i] = Math.min(255, Math.max(heat[i] + 18, maxNeighborHeat - 3));
+            } else if (heat[i] > 0 && Math.random() < 0.04) {
+              heat[i]--;
+            }
+
+            // 2. Boiling point eruption into rising steam
+            if (heat[i] >= 185) {
+              const boilChance = heat[i] >= 230 ? 0.16 : 0.045;
+              if (Math.random() < boilChance) {
+                setCell(x, y, EL.STEAM, 75, 0);
+                synth.triggerReaction('splash');
+                unlockDiscovery('boil');
+                break;
+              }
+            }
+
+            // 3. Convective upward rise of warmer water inside a pool
+            if (heat[i] > 80 && y > 0) {
+              const above = idx(x, y - 1);
+              if (grid[above] === EL.WATER && heat[above] + 20 < heat[i]) {
+                swapCells(i, above);
+                break;
+              }
+            }
+
+            // 4. Gravity & fluid dispersion
+            if (y + 1 < GRID_H) {
+              const below = idx(x, y + 1);
+              const bType = grid[below];
+              if (bType === EL.EMPTY || bType === EL.OIL || bType === EL.SMOKE || bType === EL.STEAM) {
+                swapCells(i, below);
+                break;
+              }
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              if (inBounds(x + dir, y + 1) && (grid[idx(x + dir, y + 1)] === EL.EMPTY || grid[idx(x + dir, y + 1)] === EL.OIL)) {
+                swapCells(i, idx(x + dir, y + 1));
+                break;
+              }
+              if (inBounds(x - dir, y + 1) && (grid[idx(x - dir, y + 1)] === EL.EMPTY || grid[idx(x - dir, y + 1)] === EL.OIL)) {
+                swapCells(i, idx(x - dir, y + 1));
+                break;
+              }
+            }
+            const dir = windEnabled ? 1 : (Math.random() < 0.5 ? -1 : 1);
+            for (let r = 1; r <= 3; r++) {
+              const nx = x + dir * r;
+              if (!inBounds(nx, y)) break;
+              const nIdx = idx(nx, y);
+              if (grid[nIdx] === EL.EMPTY || grid[nIdx] === EL.OIL) {
+                swapCells(i, nIdx);
+                break;
+              } else if (grid[nIdx] !== EL.WATER) {
+                break;
+              }
+            }
+            break;
+          }
+
+          case EL.OIL: {
+            // Capillary soaking: oil saturates Wood or Sand into long-burning fuel (life >= 80)
+            if (Math.random() < 0.08) {
+              const dirs = [[0, 1], [-1, 0], [1, 0], [0, -1]];
+              for (const [dx, dy] of dirs) {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+                if ((nType === EL.WOOD || nType === EL.SAND) && life[nIdx] < 80) {
+                  life[nIdx] = 95;
+                  setCell(x, y, EL.EMPTY);
+                  unlockDiscovery('soak');
+                  break;
+                }
+              }
+              if (grid[i] !== EL.OIL) break;
+            }
+
+            if (y + 1 < GRID_H) {
+              const below = idx(x, y + 1);
+              if (grid[below] === EL.EMPTY || grid[below] === EL.SMOKE || grid[below] === EL.STEAM) {
+                swapCells(i, below);
+                break;
+              }
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              if (inBounds(x + dir, y + 1) && grid[idx(x + dir, y + 1)] === EL.EMPTY) {
+                swapCells(i, idx(x + dir, y + 1));
+                break;
+              }
+            }
+            // Thin surface slicks: glide up to 4px horizontally across water
+            const dir = windEnabled ? 1 : (Math.random() < 0.5 ? -1 : 1);
+            for (let r = 1; r <= 4; r++) {
+              const nx = x + dir * r;
+              if (!inBounds(nx, y)) break;
+              const nIdx = idx(nx, y);
+              if (grid[nIdx] === EL.EMPTY) {
+                swapCells(i, nIdx);
+                break;
+              } else if (grid[nIdx] !== EL.OIL) {
+                break;
+              }
+            }
+            break;
+          }
+
+          case EL.FIRE: {
+            const rem = life[i] > 0 ? life[i] - 1 : 0;
+            if (rem === 0) {
+              if (Math.random() < 0.35 && y > 0 && grid[idx(x, y - 1)] === EL.EMPTY) {
+                setCell(x, y, EL.SMOKE, 45 + ((Math.random() * 40) | 0));
+              } else {
+                setCell(x, y, EL.EMPTY);
+              }
+              break;
+            }
+            life[i] = rem;
+            variant[i] = (Math.random() * 4) | 0;
+
+            let openNeighbors = 0;
+            let suppressors = 0;
+
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+
+                if (nType === EL.EMPTY || nType === EL.FIRE) {
+                  openNeighbors++;
+                } else if (nType === EL.SMOKE || nType === EL.STEAM) {
+                  suppressors++;
+                } else if (nType === EL.WATER) {
+                  // Burning oil slicks (heat >= 240) superheat a 3px water pocket underneath
+                  if (heat[i] >= 240 && dy >= 0) {
+                    for (let wy = 0; wy <= 2; wy++) {
+                      for (let wx = -1; wx <= 1; wx++) {
+                        if (inBounds(nx + wx, ny + wy) && grid[idx(nx + wx, ny + wy)] === EL.WATER) {
+                          heat[idx(nx + wx, ny + wy)] = 255;
+                        }
+                      }
+                    }
+                    unlockDiscovery('oilslick');
+                  } else {
+                    heat[nIdx] = 255;
+                    setCell(x, y, EL.STEAM, 65);
+                    synth.triggerReaction('splash');
+                    unlockDiscovery('douse');
+                  }
+                  break;
+                } else if (isThermalConductor(nType)) {
+                  heat[nIdx] = 255;
+                }
+
+                if (nType === EL.SAND) {
+                  const meltChance = life[nIdx] >= 80 ? 0.14 : 0.045;
+                  if (Math.random() < meltChance) {
+                    setCell(nx, ny, EL.GLASS);
+                    synth.triggerReaction('crackle');
+                    unlockDiscovery('glass');
+                  }
+                } else if (isFlammable(nType)) {
+                  const isOilSoaked = life[nIdx] >= 80;
+                  const igniteChance = nType === EL.OIL ? 0.55 : (isOilSoaked ? 0.35 : (nType === EL.PLANT ? 0.18 : 0.06));
+                  if (Math.random() < igniteChance) {
+                    if (nType === EL.OIL) {
+                      // Combusting oil detonates outward as a fiery blast wave
+                      queueExplosion(nx, ny, 0.55);
+                    } else {
+                      const burnLife = isOilSoaked ? 85 : (nType === EL.WOOD ? 65 : 28);
+                      const burnHeat = isOilSoaked ? 250 : 180;
+                      setCell(nx, ny, EL.FIRE, burnLife, burnHeat);
+                      synth.triggerReaction('crackle');
+                    }
+                  }
+                }
+              }
+            }
+
+            if (grid[i] !== EL.FIRE) break;
+
+            // Smothering: suffocate flames buried under sand/stone or choked by smoke/steam
+            if (openNeighbors === 0 || (suppressors >= 5 && Math.random() < 0.25)) {
+              setCell(x, y, EL.SMOKE, 35);
+              unlockDiscovery('douse');
+              break;
+            }
+
+            const driftX = (windEnabled ? 1 : 0) + (((Math.random() * 3) | 0) - 1);
+            const tx = x + driftX;
+            const ty = y - 1;
+            if (inBounds(tx, ty)) {
+              const upIdx = idx(tx, ty);
+              if (grid[upIdx] === EL.EMPTY || grid[upIdx] === EL.SMOKE) {
+                swapCells(i, upIdx);
+              }
+            }
+            break;
+          }
+
+          case EL.LAVA: {
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+
+                // Whole-pool lava quenching: water or freshly quenched obsidian stone (heat === 220) solidifies connected lava
+                if (nType === EL.WATER || (nType === EL.STONE && heat[nIdx] === 220)) {
+                  setCell(x, y, EL.STONE, 24, 220);
+                  if (nType === EL.WATER) {
+                    setCell(nx, ny, EL.STEAM, 75, 0);
+                    synth.triggerReaction('splash');
+                  }
+                  unlockDiscovery('obsidian');
+                  break;
+                } else if (isThermalConductor(nType) && heat[nIdx] !== 220) {
+                  heat[nIdx] = 255;
+                } else if (nType === EL.SAND && Math.random() < 0.08) {
+                  setCell(nx, ny, EL.GLASS);
+                  synth.triggerReaction('crackle');
+                  unlockDiscovery('glass');
+                } else if (isFlammable(nType) && Math.random() < 0.25) {
+                  if (nType === EL.OIL) {
+                    queueExplosion(nx, ny, 0.7);
+                  } else {
+                    setCell(nx, ny, EL.FIRE, 40, 220);
+                    synth.triggerReaction('crackle');
+                  }
+                }
+              }
+            }
+
+            if (grid[i] !== EL.LAVA) break;
+
+            if (Math.random() < 0.65) {
+              if (y + 1 < GRID_H) {
+                const below = idx(x, y + 1);
+                if (grid[below] === EL.EMPTY || grid[below] === EL.FIRE || grid[below] === EL.SMOKE) {
+                  swapCells(i, below);
+                  break;
+                }
+              }
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              if (inBounds(x + dir, y + 1) && grid[idx(x + dir, y + 1)] === EL.EMPTY) {
+                swapCells(i, idx(x + dir, y + 1));
+              } else if (inBounds(x + dir, y) && grid[idx(x + dir, y)] === EL.EMPTY) {
+                swapCells(i, idx(x + dir, y));
+              }
+            }
+            break;
+          }
+
+          case EL.ACID: {
+            let dissolved = false;
+            const dirs = [[0, 1], [-1, 0], [1, 0], [0, -1]];
+            for (const [dx, dy] of dirs) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (!inBounds(nx, ny)) continue;
+              const nIdx = idx(nx, ny);
+              const nType = grid[nIdx];
+              if (
+                nType !== EL.EMPTY &&
+                nType !== EL.ACID &&
+                nType !== EL.SPOUT &&
+                nType !== EL.TORCH &&
+                nType !== EL.SMOKE &&
+                nType !== EL.STEAM
+              ) {
+                if (Math.random() < 0.22) {
+                  setCell(nx, ny, EL.SMOKE, 35);
+                  setCell(x, y, EL.EMPTY);
+                  synth.triggerReaction('fizz');
+                  unlockDiscovery('dissolve');
+                  dissolved = true;
+                  break;
+                }
+              }
+            }
+            if (dissolved) break;
+
+            if (y + 1 < GRID_H && grid[idx(x, y + 1)] === EL.EMPTY) {
+              swapCells(i, idx(x, y + 1));
+            } else {
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              if (inBounds(x + dir, y) && grid[idx(x + dir, y)] === EL.EMPTY) {
+                swapCells(i, idx(x + dir, y));
+              }
+            }
+            break;
+          }
+
+          case EL.SMOKE:
+          case EL.STEAM: {
+            const rem = life[i] > 0 ? life[i] - 1 : 0;
+            if (rem === 0) {
+              if (type === EL.STEAM && y < 22 && Math.random() < 0.16) {
+                setCell(x, y, EL.WATER, 0, 0);
+                unlockDiscovery('condense');
+              } else {
+                setCell(x, y, EL.EMPTY);
+              }
+              break;
+            }
+            life[i] = rem;
+            const dx = (windEnabled ? 1 : 0) + (((Math.random() * 3) | 0) - 1);
+            const tx = x + dx;
+            const ty = y - 1;
+            if (inBounds(tx, ty)) {
+              const upIdx = idx(tx, ty);
+              if (grid[upIdx] === EL.EMPTY || grid[upIdx] === EL.WATER) {
+                swapCells(i, upIdx);
+              }
+            }
+            break;
+          }
+
+          case EL.SPOUT: {
+            if (Math.random() < 0.45) {
+              const dirs = [[0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0]];
+              const [dx, dy] = dirs[(Math.random() * dirs.length) | 0];
+              if (inBounds(x + dx, y + dy) && grid[idx(x + dx, y + dy)] === EL.EMPTY) {
+                setCell(x + dx, y + dy, EL.WATER, 0, 0);
+              }
+            }
+            break;
+          }
+
+          case EL.TORCH: {
+            // Radiate downward & nearby heat cone so torches hovering above water boil the pool
+            for (let dy = -2; dy <= 6; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+                if (isThermalConductor(nType)) {
+                  heat[nIdx] = 255;
+                }
+              }
+            }
+
+            if (Math.random() < 0.55) {
+              const dx = ((Math.random() * 3) | 0) - 1;
+              const dy = Math.random() < 0.75 ? -1 : 0;
+              if (inBounds(x + dx, y + dy) && grid[idx(x + dx, y + dy)] === EL.EMPTY) {
+                setCell(x + dx, y + dy, EL.FIRE, 18 + ((Math.random() * 16) | 0), 220);
+              }
+            }
+            break;
+          }
+
+          case EL.STONE:
+          case EL.GLASS:
+          case EL.WOOD: {
+            // Quenched obsidian stone propagates its cooling wave briefly (life > 0), then cools down so water pools on top
+            if (type === EL.STONE && heat[i] === 220) {
+              if (life[i] > 1) {
+                life[i]--;
+              } else {
+                life[i] = 0;
+                heat[i] = 0;
+              }
+              break;
+            }
+
+            // Solid stove & wall conduction (conducts heat across up to 3-4px thickness)
+            let maxNH = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (!inBounds(nx, ny)) continue;
+                const nIdx = idx(nx, ny);
+                const nType = grid[nIdx];
+                if (nType === EL.TORCH || nType === EL.LAVA || nType === EL.FIRE) {
+                  maxNH = 255;
+                } else if (isThermalConductor(nType) && heat[nIdx] > maxNH && heat[nIdx] !== 220) {
+                  maxNH = heat[nIdx];
+                }
+              }
+            }
+            if (maxNH > heat[i] + 5) {
+              heat[i] = Math.max(0, maxNH - 22);
+            } else if (heat[i] > 0 && Math.random() < 0.08) {
+              heat[i]--;
+            }
+            break;
+          }
+
+          default:
+            break;
+        }
+      }
+    }
+
+    activeCount = count;
+    processExplosions();
+  }
+
+  /* ==========================================================================
+     4. DIRECT PIXEL BUFFER RENDERER
+     ========================================================================== */
+  function renderFrame() {
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      const t = grid[i];
+      const v = variant[i] & 3;
+      if (t === EL.WATER && heat[i] > 110) {
+        // Effervescent hot-water shimmer as thermal conduction wave spreads
+        const shimmer = heat[i] > 180 ? 3 : 1;
+        pixelBuf[i] = BASE_COLORS[EL.WATER][(v + shimmer) & 3];
+      } else if ((t === EL.WOOD || t === EL.SAND) && life[i] >= 80) {
+        // Oil-soaked fuel darkens slightly with a purple sheen
+        pixelBuf[i] = t === EL.WOOD ? packABGR(82, 46, 54) : packABGR(172, 134, 88);
+      } else {
+        pixelBuf[i] = BASE_COLORS[t][v];
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Detonation screen shake applied to the vessel frame
+    const frameEl = canvas.parentElement;
+    const now = performance.now();
+    if (now < shakeUntil) {
+      const k = (shakeUntil - now) / (shakeUntil - shakeStart);
+      const amp = shakeMag * k * k;
+      frameEl.style.transform =
+        `translate(${((Math.random() * 2 - 1) * amp).toFixed(2)}px, ${((Math.random() * 2 - 1) * amp).toFixed(2)}px)`;
+    } else if (frameEl.style.transform) {
+      frameEl.style.transform = '';
+    }
+  }
+
+  /* ==========================================================================
+     5. CURATED PRESET TERRARIUMS (INSTANT LIVING MAGIC)
+     ========================================================================== */
+  function clearVessel() {
+    grid.fill(EL.EMPTY);
+    variant.fill(0);
+    life.fill(0);
+    heat.fill(0);
+    placed.fill(0);
+  }
+
+  function fillRectCells(x0, y0, w, h, type, customLife = 0) {
+    for (let y = y0; y < y0 + h; y++) {
+      for (let x = x0; x < x0 + w; x++) {
+        setCell(x, y, type, customLife);
+      }
+    }
+  }
+
+  function loadPreset(name) {
+    clearVessel();
+
+    if (name === 'rainforest') {
+      // Original lush Valley Terrarium: stone basin, sandy soil bed, twin spouts & botanical seeds
+      fillRectCells(24, 128, 192, 10, EL.STONE);
+      fillRectCells(24, 108, 6, 20, EL.STONE);
+      fillRectCells(210, 108, 6, 20, EL.STONE);
+
+      for (let x = 32; x < 208; x++) {
+        const mound = 10 + Math.round(Math.sin(x * 0.06) * 4);
+        fillRectCells(x, 128 - mound, 1, mound, EL.SAND);
+      }
+
+      fillRectCells(88, 76, 64, 4, EL.WOOD);
+      setCell(102, 42, EL.SPOUT);
+      setCell(138, 42, EL.SPOUT);
+
+      const seedXs = [46, 62, 78, 96, 112, 128, 148, 166, 184, 196];
+      for (const sx of seedXs) {
+        setCell(sx, 110, EL.SEED);
+      }
+      setCell(105, 72, EL.SEED);
+      setCell(134, 72, EL.SEED);
+    } else if (name === 'caldera') {
+      for (let y = 66; y < 142; y++) {
+        const wallW = 22 + Math.floor((y - 66) * 0.45);
+        fillRectCells(18, y, wallW, 1, EL.STONE);
+        fillRectCells(GRID_W - 18 - wallW, y, wallW, 1, EL.STONE);
+      }
+      fillRectCells(18, 136, 204, 8, EL.STONE);
+      fillRectCells(74, 118, 92, 18, EL.LAVA);
+      fillRectCells(86, 56, 68, 12, EL.SAND);
+      setCell(54, 30, EL.SPOUT);
+    } else if (name === 'boiler') {
+      fillRectCells(64, 52, 112, 3, EL.STONE);
+      fillRectCells(64, 124, 112, 3, EL.STONE);
+      fillRectCells(64, 52, 5, 75, EL.GLASS);
+      fillRectCells(171, 52, 5, 75, EL.GLASS);
+
+      for (let x = 76; x <= 164; x += 11) {
+        setCell(x, 129, EL.TORCH);
+      }
+
+      fillRectCells(72, 108, 96, 16, EL.WATER);
+      fillRectCells(72, 103, 96, 5, EL.OIL);
+      setCell(120, 62, EL.SPOUT);
+    }
+  }
+
+  /* ==========================================================================
+     6. INTERACTIVE APPLICATOR BRUSH & UI BINDINGS
+     ========================================================================== */
+  let selectedElement = EL.SAND;
+  let brushRadius = 4;
+  let isDrawing = false;
+  let drawButton = 0;
+  let lastBrushPos = null;
+
+  const elementGridEl = document.getElementById('element-grid');
+  const formulaTitleEl = document.getElementById('formula-title');
+  const formulaDescEl = document.getElementById('formula-desc');
+  const brushReadoutEl = document.getElementById('brush-readout');
+  const hoverReadoutEl = document.getElementById('hover-readout');
+  const eraseBtn = document.getElementById('erase-btn');
+
+  const elementButtons = new Map();
+
+  function selectElement(elId) {
+    selectedElement = elId;
+    eraseBtn.classList.toggle('active', elId === EL.EMPTY);
+    updateContextTip(elId);
+
+    for (const [id, btn] of elementButtons.entries()) {
+      btn.classList.toggle('active', id === elId);
+    }
+
+    if (elId === EL.EMPTY) {
+      formulaTitleEl.textContent = 'ERASER · VACUUM';
+      formulaDescEl.textContent = 'Clears matter from the vessel to carve channels, vents, and observation chambers.';
+    } else {
+      const spec = PALETTE_SPECS.find((s) => s.id === elId);
+      if (spec) {
+        formulaTitleEl.textContent = spec.formula;
+        formulaDescEl.textContent = spec.desc;
+      }
+    }
+  }
+
+  for (const spec of PALETTE_SPECS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'el-btn';
+    btn.innerHTML = `
+      <canvas class="slot-icon" width="8" height="8" aria-hidden="true"></canvas>
+      <span class="el-meta">
+        <span class="el-name">${spec.name}</span>
+        <span class="el-key">[${spec.key}]</span>
+      </span>
+    `;
+    drawPixelIcon(btn.querySelector('.slot-icon'), spec.id);
+    btn.addEventListener('click', () => selectElement(spec.id));
+    elementGridEl.appendChild(btn);
+    elementButtons.set(spec.id, btn);
+  }
+
+  selectElement(EL.SAND);
+  renderQuestChecklist();
+
+  document.getElementById('brush-row').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-size]');
+    if (!btn) return;
+    brushRadius = Number(btn.dataset.size);
+    brushReadoutEl.textContent = `${brushRadius} PX`;
+    for (const b of document.querySelectorAll('#brush-row .tool-btn')) {
+      b.classList.toggle('active', b === btn);
+    }
+  });
+
+  // Simulation controls
+  const playBtn = document.getElementById('play-btn');
+  const stepBtn = document.getElementById('step-btn');
+  const windBtn = document.getElementById('wind-btn');
+  const audioBtn = document.getElementById('audio-btn');
+  const clearBtn = document.getElementById('clear-btn');
+
+  function togglePause() {
+    isPaused = !isPaused;
+    playBtn.textContent = isPaused ? 'PLAY [SPC]' : 'PAUSE [SPC]';
+    playBtn.classList.toggle('active', !isPaused);
+  }
+
+  playBtn.addEventListener('click', togglePause);
+
+  stepBtn.addEventListener('click', () => {
+    if (!isPaused) togglePause();
+    stepSimulation();
+    renderFrame();
+  });
+
+  windBtn.addEventListener('click', () => {
+    windEnabled = !windEnabled;
+    windBtn.textContent = windEnabled ? 'WIND: EAST' : 'WIND: OFF';
+    windBtn.classList.toggle('active', windEnabled);
+  });
+
+  audioBtn.addEventListener('click', () => {
+    synth.enabled = !synth.enabled;
+    audioBtn.textContent = synth.enabled ? 'SFX: ON' : 'SFX: OFF';
+    audioBtn.classList.toggle('active', synth.enabled);
+    if (synth.enabled) {
+      synth.init();
+      setTimeout(() => synth.triggerReaction('sprout'), 20);
+    }
+  });
+
+  eraseBtn.addEventListener('click', () => selectElement(EL.EMPTY));
+
+  clearBtn.addEventListener('click', () => {
+    clearVessel();
+    renderFrame();
+  });
+
+  for (const pBtn of document.querySelectorAll('[data-preset]')) {
+    pBtn.addEventListener('click', () => {
+      loadPreset(pBtn.dataset.preset);
+      renderFrame();
+    });
+  }
+
+  // Field Guide Modal bindings
+  const guideOverlay = document.getElementById('guide-overlay');
+  const guideBtn = document.getElementById('guide-btn');
+  const guideCloseBtn = document.getElementById('guide-close-btn');
+
+  function toggleGuide(forceState) {
+    const open = typeof forceState === 'boolean' ? forceState : !guideOverlay.classList.contains('open');
+    guideOverlay.classList.toggle('open', open);
+  }
+
+  guideBtn.addEventListener('click', () => toggleGuide(true));
+  guideCloseBtn.addEventListener('click', () => toggleGuide(false));
+  guideOverlay.addEventListener('click', (e) => {
+    if (e.target === guideOverlay) toggleGuide(false);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '?' || e.key === '/') {
+      e.preventDefault();
+      toggleGuide();
+      return;
+    }
+    if (e.code === 'Escape' && guideOverlay.classList.contains('open')) {
+      toggleGuide(false);
+      return;
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePause();
+      return;
+    }
+    if (e.key === 'e' || e.key === 'E') {
+      selectElement(EL.EMPTY);
+      return;
+    }
+    const spec = PALETTE_SPECS.find((s) => s.key === e.key);
+    if (spec) {
+      selectElement(spec.id);
+    }
+  });
+
+  // Canvas pointer painting with smooth line interpolation
+  function clientToGrid(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const gx = Math.floor(((clientX - rect.left) / rect.width) * GRID_W);
+    const gy = Math.floor(((clientY - rect.top) / rect.height) * GRID_H);
+    return {
+      x: Math.max(0, Math.min(GRID_W - 1, gx)),
+      y: Math.max(0, Math.min(GRID_H - 1, gy))
+    };
+  }
+
+  function paintBlob(cx, cy, elType) {
+    const r = brushRadius === 1 ? 0 : Math.floor(brushRadius * 0.5);
+    if (r === 0) {
+      const initLife = elType === EL.FIRE ? 28 : 0;
+      if (elType === EL.EMPTY || grid[idx(cx, cy)] === EL.EMPTY) {
+        setCell(cx, cy, elType, initLife, 0, true);
+      }
+      return;
+    }
+
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy > r * r) continue;
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (!inBounds(nx, ny)) continue;
+
+        // Disperse granular & fluid elements organically while keeping solids dense
+        const isSolidBrush = elType === EL.EMPTY || elType === EL.WOOD || elType === EL.SPOUT || elType === EL.TORCH;
+        if (!isSolidBrush && Math.random() > 0.55) continue;
+
+        if (elType === EL.EMPTY || grid[idx(nx, ny)] === EL.EMPTY) {
+          const initLife = elType === EL.FIRE ? 24 + ((Math.random() * 18) | 0) : 0;
+          setCell(nx, ny, elType, initLife, 0, true);
+        }
+      }
+    }
+  }
+
+  function paintStroke(p0, p1, elType) {
+    const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const steps = Math.max(1, Math.ceil(dist));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = Math.round(p0.x + (p1.x - p0.x) * t);
+      const y = Math.round(p0.y + (p1.y - p0.y) * t);
+      paintBlob(x, y, elType);
+    }
+  }
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    synth.init();
+    isDrawing = true;
+    drawButton = e.button;
+    const pos = clientToGrid(e.clientX, e.clientY);
+    lastBrushPos = pos;
+    const tool = drawButton === 2 ? EL.EMPTY : selectedElement;
+    paintBlob(pos.x, pos.y, tool);
+    synth.triggerReaction(tool === EL.WATER || tool === EL.OIL ? 'splash' : (tool === EL.FIRE || tool === EL.TORCH ? 'crackle' : 'pour'));
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pos = clientToGrid(e.clientX, e.clientY);
+    const cellType = grid[idx(pos.x, pos.y)];
+    hoverReadoutEl.textContent = `HOVER [${pos.x},${pos.y}]: ${ALL_NAMES[cellType] || 'MATTER'}`;
+
+    if (!isDrawing) return;
+    const tool = drawButton === 2 ? EL.EMPTY : selectedElement;
+    paintStroke(lastBrushPos || pos, pos, tool);
+    lastBrushPos = pos;
+    synth.triggerReaction(tool === EL.WATER || tool === EL.OIL ? 'splash' : (tool === EL.FIRE || tool === EL.TORCH ? 'crackle' : 'pour'));
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDrawing = false;
+    lastBrushPos = null;
+  });
+
+  /* ==========================================================================
+     7. LIVE PAYLOAD BYTE COUNTER
+     ========================================================================== */
+  const payloadSizeEl = document.getElementById('payload-size');
+  const cellCountEl = document.getElementById('cell-count');
+  const fpsReadoutEl = document.getElementById('fps-readout');
+
+  function getStandaloneHTML() {
+    return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  }
+
+  function updatePayloadBadge() {
+    const bytes = new Blob([getStandaloneHTML()]).size;
+    payloadSizeEl.textContent = `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
+  /* ==========================================================================
+     8. MAIN 60 FPS SIMULATION LOOP
+     ========================================================================== */
+  let frames = 0;
+  let lastFpsTime = performance.now();
+
+  function loop(now) {
+    if (!isPaused) {
+      stepSimulation();
+    }
+    renderFrame();
+
+    frames++;
+    if (now - lastFpsTime >= 400) {
+      const fps = Math.round((frames * 1000) / (now - lastFpsTime));
+      fpsReadoutEl.textContent = Math.min(60, fps);
+      cellCountEl.textContent = activeCount.toLocaleString();
+      if (discoveryHoldUntil > 0 && now >= discoveryHoldUntil) {
+        discoveryHoldUntil = 0;
+        updateContextTip(selectedElement);
+      }
+      frames = 0;
+      lastFpsTime = now;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('load', () => {
+    paintValleyBackdrop();
+    loadPreset('rainforest');
+    updatePayloadBadge();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
